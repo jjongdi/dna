@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>정보는 한쪽으로만 흐른다 | 센트럴 도그마</title>
+<meta name="claude:search" content="센트럴 도그마를 리소그래프 3도 인쇄 스타일로 풀어낸 스크롤 이야기 페이지. 스크롤하면 63개 염기 글자가 DNA, RNA, 코돈, 아미노산 사슬, HP 격자 접힘으로 차례로 변하며, DNA는 파랑, RNA는 분홍, 단백질은 노랑 잉크로 찍힌다. 크릭의 정보 전달 도표와 아홉 칸 표로 일반·특수·알려지지 않은 전달을 설명한다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* 리소그래프 3도 인쇄: 파랑(DNA) · 형광 분홍(RNA) · 노랑(단백질). 겹치면 multiply로 섞인다. */
+:root{
+  --paper:#EDEEE9; --paper2:#E3E5DE;
+  --ink:#1F2A5C; --ink2:#4A5384;
+  --blue:#0078BF; --pink:#F0369A; --yellow:#FFD200;
+  --serif:"Hahmlet","Noto Serif KR",serif;
+  --sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75;-webkit-font-smoothing:antialiased}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.22;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .12  0 0 0 0 .16  0 0 0 0 .36  0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--pink);outline-offset:3px}
+
+/* ── 머리 ── */
+.mast{display:flex;justify-content:space-between;align-items:baseline;padding:22px clamp(18px,4vw,56px) 0;font-size:14px;color:var(--ink2)}
+.mast b{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--ink)}
+
+/* ── 첫 화면 ── */
+.hero{min-height:calc(100vh - 60px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,64px);padding:24px clamp(18px,4vw,56px) 56px}
+.title{position:relative;font-family:var(--serif);font-weight:800;font-size:clamp(52px,7.4vw,118px);line-height:1.02;letter-spacing:-.02em;word-break:keep-all}
+.title span{display:block}
+.title .b{color:var(--blue)}
+.title .p{position:absolute;inset:0;color:var(--pink);mix-blend-mode:multiply;transform:translate(.035em,-.02em)}
+.lede{max-width:34em;margin-top:34px;font-size:18px;word-break:keep-all}
+.cue{margin-top:28px;font-size:15px;color:var(--ink2);display:flex;align-items:center;gap:10px}
+.cue svg{width:18px;height:18px;flex:none}
+.cue path{fill:none;stroke:var(--pink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.crick{position:relative}
+.crick svg{width:100%;height:auto;display:block;overflow:visible}
+.crick figcaption{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--ink2);margin-top:6px;padding-left:8px}
+.crick figcaption span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.k-node{font-family:var(--serif);font-weight:800;font-size:46px}
+.k-lbl{font-family:var(--sans);font-size:13.5px;fill:var(--ink)}
+.k-lbl.s{fill:var(--ink2)}
+
+/* ── 스크롤 이야기 ── */
+.scrolly{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.4fr);gap:clamp(12px,2vw,32px);padding:0 clamp(18px,4vw,56px)}
+.steps{padding-bottom:30vh}
+.step{min-height:100vh;display:flex;flex-direction:column;justify-content:center;opacity:.3;transition:opacity .45s}
+.step.on{opacity:1}
+.step .num{font-family:var(--mono);font-weight:600;font-size:14px;color:var(--pink)}
+.step h2{font-family:var(--serif);font-weight:700;font-size:clamp(26px,2.6vw,34px);line-height:1.3;margin:4px 0 14px;word-break:keep-all}
+.step p{max-width:30em;word-break:keep-all}
+.step .aside{margin-top:18px;padding-left:14px;border-left:3px solid var(--pink);font-size:15px;color:var(--ink2);max-width:30em;word-break:keep-all}
+.seqword{font-family:var(--mono);font-weight:600;letter-spacing:.04em}
+.plate-wrap{position:relative}
+.plate{position:sticky;top:16px;height:calc(100vh - 32px);display:flex;flex-direction:column;padding:18px 4px 14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;min-height:26px;padding:0 18px;color:var(--ink)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend svg{width:22px;height:16px;flex:none;overflow:visible}
+#plate{flex:1;min-height:0;width:100%}
+.ticks{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;padding-top:6px}
+.ticks button{border:0;background:none;cursor:pointer;padding:6px 10px;font-size:14px;color:var(--ink2);border-radius:6px;position:relative}
+.ticks button::after{content:"";position:absolute;left:10px;right:10px;bottom:2px;height:3px;border-radius:2px;background:var(--pink);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.ticks button.on{color:var(--ink)}
+.ticks button.on::after{transform:scaleX(1)}
+.ticks .n{font-family:var(--mono);font-size:12px;margin-right:4px}
+
+/* 판 SVG */
+.tile rect{rx:4px}
+.t-sense rect{fill:var(--blue);mix-blend-mode:multiply}
+.t-sense text{fill:var(--paper)}
+.t-tmpl rect{fill:var(--paper);stroke:var(--blue);stroke-width:2}
+.t-tmpl text{fill:var(--blue)}
+.t-rna rect{fill:var(--pink);mix-blend-mode:multiply}
+.t-rna text{fill:var(--paper)}
+.tile text{font-family:var(--mono);font-weight:600;font-size:16px;text-anchor:middle}
+.rung{stroke:var(--blue);stroke-width:2}
+.ubar{fill:var(--yellow);mix-blend-mode:multiply}
+.band{fill:url(#hatch)}
+.band-x{fill:var(--blue);mix-blend-mode:multiply}
+.ann{font-family:var(--sans);font-size:14px;fill:var(--ink)}
+.ann.s{fill:var(--ink2);font-size:13px}
+.ann.m{font-family:var(--mono);font-weight:600}
+.lead{stroke:var(--ink);stroke-width:1.2;fill:none}
+.pol{fill:none;stroke:var(--pink);stroke-width:2.5;stroke-dasharray:6 5}
+.cap{fill:var(--pink);mix-blend-mode:multiply}
+.tail rect{fill:var(--pink);opacity:.55;mix-blend-mode:multiply}
+.cbox{fill:none;stroke:var(--ink);stroke-width:1.5}
+.ribo{fill:var(--blue);fill-opacity:.14;stroke:var(--blue);stroke-width:2;mix-blend-mode:multiply}
+.bead-u{fill:var(--paper)}
+.bead-y{fill:var(--yellow);mix-blend-mode:multiply}
+.bead-r{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+.bead text{font-family:var(--mono);font-weight:600;font-size:16px;fill:var(--ink);text-anchor:middle}
+.aa3{font-family:var(--mono);font-size:11.5px;fill:var(--ink2);text-anchor:middle}
+.chain{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.contact{stroke:var(--blue);stroke-width:2.5;stroke-dasharray:3 5;stroke-linecap:round}
+.core circle{fill:url(#dots)}
+.reg{fill:none;stroke:var(--ink);stroke-width:1;opacity:.55}
+.frame{fill:none;stroke:var(--ink);stroke-width:1;opacity:.25}
+
+/* ── 아홉 칸 ── */
+.coda{padding:12vh clamp(18px,4vw,56px) 10vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px);align-items:start}
+.coda h2{font-family:var(--serif);font-weight:800;font-size:clamp(34px,4vw,56px);line-height:1.1;word-break:keep-all}
+.coda .intro p{margin-top:18px;max-width:30em;word-break:keep-all}
+.matrix{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px}
+.matrix .h{font-size:14px;color:var(--ink2);display:flex;align-items:center;justify-content:center;padding:4px;text-align:center}
+.matrix .h.row{justify-content:flex-end;padding-right:10px}
+.cell{aspect-ratio:1.35/1;border-radius:10px;border:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:10px 12px;text-align:left;font-size:15px;line-height:1.35;font-weight:500;transition:transform .2s}
+.cell:hover{transform:translateY(-2px)}
+.cell.general{background:var(--blue);color:var(--paper)}
+.cell.special{background:repeating-linear-gradient(-45deg,rgba(240,54,154,.85) 0 3px,transparent 3px 9px),var(--paper);color:var(--ink);box-shadow:inset 0 0 0 2px var(--pink)}
+.cell.never{background:transparent;color:var(--ink2);box-shadow:inset 0 0 0 1.5px var(--ink2);border:0;background-image:none}
+.cell.never{outline:1.5px dashed var(--ink2);outline-offset:-1.5px;box-shadow:none}
+.cell.sel{box-shadow:0 0 0 3px var(--paper),0 0 0 5.5px var(--ink)}
+.cell .from{font-size:12px;opacity:.8;font-weight:400}
+.special .from,.special span{background:var(--paper);padding:0 4px;border-radius:3px}
+.detail{margin-top:22px;min-height:150px;padding:18px 20px;background:var(--paper2);border-radius:12px}
+.detail h3{font-family:var(--serif);font-weight:700;font-size:24px}
+.detail .kind{font-size:14px;color:var(--pink);font-weight:600;margin:2px 0 8px}
+.detail p{word-break:keep-all}
+.mlegend{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--ink2)}
+.mlegend i{display:inline-block;width:18px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.mlegend .g{background:var(--blue)} .mlegend .s{background:repeating-linear-gradient(-45deg,var(--pink) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1.5px var(--pink)} .mlegend .n{outline:1.5px dashed var(--ink2);outline-offset:-1.5px}
+footer{padding:28px clamp(18px,4vw,56px) 40px;font-size:13.5px;color:var(--ink2);border-top:1px solid rgba(31,42,92,.15);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:880px){
+  .hero{grid-template-columns:1fr;min-height:auto;padding-top:28px}
+  .crick{max-width:460px}
+  .scrolly{grid-template-columns:1fr;padding:0}
+  .plate-wrap{order:-1;position:sticky;top:0;z-index:5;background:var(--paper);box-shadow:0 1px 0 rgba(31,42,92,.15)}
+  .plate{position:relative;top:0;height:auto;padding:8px 0 4px}
+  #plate{flex:none;height:auto;aspect-ratio:720/660;max-height:52vh}
+  .legend{font-size:12.5px;padding:0 12px}
+  .ticks button{padding:4px 6px;font-size:12.5px}
+  .steps{padding:0 20px 40vh}
+  .step{min-height:75vh;justify-content:flex-start;padding-top:8vh}
+  .coda{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="mast"><b>센트럴 도그마</b><span>made by june</span></header>
+
+<section class="hero">
+  <div>
+    <h1 class="title">
+      <span class="b"><span>정보는</span><span>한쪽으로만</span><span>흐른다</span></span>
+      <span class="p" aria-hidden="true"><span>정보는</span><span>한쪽으로만</span><span>흐른다</span></span>
+    </h1>
+    <p class="lede">1958년 프랜시스 크릭은 서열 정보가 핵산에서 단백질로 넘어갈 수는 있어도, 단백질에서 다시 핵산으로 되돌아오지는 않는다고 정리했습니다. 그가 붙인 이름이 센트럴 도그마입니다. DNA는 파랑, RNA는 분홍, 단백질은 노랑으로 찍었습니다. 정보가 다른 분자로 옮겨 갈 때마다 잉크가 바뀝니다.</p>
+    <p class="cue"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v13M3.5 9.5 9 15l5.5-5.5"/></svg>아래로 내리면 유전자 하나가 단백질이 되기까지를 따라갑니다</p>
+  </div>
+  <figure class="crick">
+    <svg viewBox="0 0 440 390" role="img" aria-label="크릭의 도표: DNA에서 DNA, DNA에서 RNA, RNA에서 단백질로 가는 일반 전달과, RNA에서 DNA, RNA에서 RNA, DNA에서 단백질로 가는 특수 전달. 단백질에서 나가는 화살표는 없다.">
+      <defs>
+        <marker id="mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1F2A5C"/></marker>
+        <marker id="mk-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#F0369A"/></marker>
+      </defs>
+      <!-- 일반 전달 -->
+      <path d="M198 50 C 170 -4, 272 -4, 244 50" fill="none" stroke="#1F2A5C" stroke-width="3" marker-end="url(#mk-n)"/>
+      <path d="M190 116 L 124 250" fill="none" stroke="#1F2A5C" stroke-width="3" marker-end="url(#mk-n)"/>
+      <path d="M150 290 L 272 290" fill="none" stroke="#1F2A5C" stroke-width="3" marker-end="url(#mk-n)"/>
+      <!-- 특수 전달 -->
+      <path d="M104 244 L 170 110" fill="none" stroke="#F0369A" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#mk-p)"/>
+      <path d="M68 318 C 34 382, 144 382, 112 318" fill="none" stroke="#F0369A" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#mk-p)"/>
+      <path d="M252 116 L 322 252" fill="none" stroke="#F0369A" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#mk-p)"/>
+      <ellipse cx="350" cy="276" rx="72" ry="30" fill="#FFD200" style="mix-blend-mode:multiply"/>
+      <text class="k-node" x="221" y="96" text-anchor="middle" fill="#0078BF">DNA</text>
+      <text class="k-node" x="92" y="306" text-anchor="middle" fill="#F0369A">RNA</text>
+      <text class="k-node" x="350" y="292" text-anchor="middle" fill="#1F2A5C">단백질</text>
+      <text class="k-lbl" x="262" y="26">복제</text>
+      <text class="k-lbl" x="178" y="196">전사</text>
+      <text class="k-lbl" x="211" y="282" text-anchor="middle">번역</text>
+      <text class="k-lbl s" x="124" y="180" text-anchor="end">역전사</text>
+      <text class="k-lbl s" x="90" y="388" text-anchor="middle">RNA 복제</text>
+      <text class="k-lbl s" x="296" y="178">직접 번역</text>
+      <text class="k-lbl s" x="350" y="336" text-anchor="middle">여기서 나가는 화살표는 없음</text>
+    </svg>
+    <figcaption>
+      <span><svg width="28" height="8" aria-hidden="true"><path d="M0 4h28" stroke="#1F2A5C" stroke-width="3"/></svg>모든 세포에서</span>
+      <span><svg width="28" height="8" aria-hidden="true"><path d="M0 4h28" stroke="#F0369A" stroke-width="3" stroke-dasharray="7 6"/></svg>바이러스나 특수한 조건에서</span>
+    </figcaption>
+  </figure>
+</section>
+
+<section class="scrolly">
+  <div class="steps">
+    <article class="step" data-i="0">
+      <span class="num">1 / 6</span>
+      <h2>유전자 하나</h2>
+      <p>63쌍짜리 짧은 유전자입니다. 위 줄은 암호 가닥, 아래 줄은 주형 가닥이고 A는 T와, G는 C와 짝을 짓습니다. 빗금 친 구간은 인트론으로, 단백질 정보 사이에 끼어든 서열입니다.</p>
+      <p class="aside">실제 사람 유전자는 대개 수만 염기쌍에 이르고, 그 대부분이 인트론입니다.</p>
+    </article>
+    <article class="step" data-i="1">
+      <span class="num">2 / 6</span>
+      <h2>전사: 같은 글자를 다른 잉크로</h2>
+      <p>RNA 중합효소가 이중 나선을 조금씩 열고 주형 가닥을 읽어, 짝이 맞는 RNA를 한 글자씩 찍어 냅니다. 결과는 암호 가닥과 같은 서열이지만 <span class="seqword">T</span> 자리에 <span class="seqword">U</span>가 들어갑니다. 노랗게 겹쳐 찍힌 칸이 그 자리입니다.</p>
+      <p class="aside">RNA는 5′→3′ 방향으로만 자랍니다. 그래서 주형 가닥은 3′→5′ 방향으로 읽힙니다.</p>
+    </article>
+    <article class="step" data-i="2">
+      <span class="num">3 / 6</span>
+      <h2>스플라이싱: 잘라 내고 잇기</h2>
+      <p>갓 만든 RNA에서 인트론이 올가미 모양으로 잘려 나가고 엑손끼리 이어집니다. 앞에는 5′ 캡이, 뒤에는 폴리A 꼬리가 붙으면 핵 밖으로 나갈 준비가 끝납니다.</p>
+      <p class="aside">인트론은 거의 언제나 <span class="seqword">GU</span>로 시작해 <span class="seqword">AG</span>로 끝납니다. 이 그림의 인트론도 그렇습니다.</p>
+    </article>
+    <article class="step" data-i="3">
+      <span class="num">4 / 6</span>
+      <h2>코돈: 세 글자씩 끊어 읽기</h2>
+      <p>리보솜은 mRNA를 세 글자씩 끊어 읽습니다. 첫 <span class="seqword">AUG</span>에서 읽기 틀이 정해지고, 64개 코돈 가운데 61개가 아미노산 20종을, 나머지 3개가 멈춤을 뜻합니다.</p>
+      <p class="aside">글자 하나만 빠져도 그 뒤의 코돈이 모두 바뀝니다. 틀이동 돌연변이가 치명적인 이유입니다.</p>
+    </article>
+    <article class="step" data-i="4">
+      <span class="num">5 / 6</span>
+      <h2>번역: 네 글자에서 스무 글자로</h2>
+      <p>코돈마다 짝이 맞는 tRNA가 아미노산을 가져오고, 리보솜이 그것을 사슬에 잇습니다. <span class="seqword">UAG</span>에 닿으면 사슬이 풀려납니다. 이 단계에서 정보의 알파벳 자체가 바뀝니다.</p>
+      <p class="aside">거꾸로 가는 길은 없습니다. 아미노산 서열을 핵산으로 옮기는 분자 기계는 알려지지 않았고, 여러 코돈이 같은 아미노산을 가리키므로 단백질만 보고는 원래 서열을 하나로 정할 수도 없습니다.</p>
+    </article>
+    <article class="step" data-i="5">
+      <span class="num">6 / 6</span>
+      <h2>접힘: 서열이 모양이 되다</h2>
+      <p>사슬은 물을 꺼리는 소수성 아미노산(H)을 안쪽으로 모으고, 물과 잘 어울리는 친수성 아미노산(P)을 바깥에 두며 접힙니다. 그림은 격자 위에서 H끼리의 접촉이 가장 많아지는 배치를 계산한 단순화된 HP 모형입니다.</p>
+      <p class="aside">실제 단백질은 3차원에서 접히고, 접힌 모양이 그 단백질의 기능을 정합니다.</p>
+    </article>
+  </div>
+  <div class="plate-wrap">
+    <div class="plate">
+      <div class="legend" id="legend" aria-live="polite"></div>
+      <svg id="plate" viewBox="0 0 720 660" preserveAspectRatio="xMidYMid meet" role="img" aria-label="스크롤에 따라 DNA가 RNA, 코돈, 아미노산 사슬, 접힌 단백질로 바뀌는 그림">
+        <defs>
+          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="6" fill="#F0369A"/></pattern>
+          <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.7" fill="#0078BF"/></pattern>
+        </defs>
+        <g id="frame"></g>
+        <g id="L-core" class="core"></g>
+        <g id="L-dna"></g>
+        <g id="L-rna"></g>
+        <g id="L-over"></g>
+        <g id="L-beads"></g>
+        <g id="L-ann"></g>
+      </svg>
+      <nav class="ticks" id="ticks" aria-label="단계로 이동"></nav>
+    </div>
+  </div>
+</section>
+
+<section class="coda">
+  <div class="intro">
+    <h2>아홉 칸으로 다시 보기</h2>
+    <p>DNA, RNA, 단백질 세 분자 사이에서 서열 정보가 옮겨 갈 수 있는 길은 모두 아홉 가지입니다. 크릭은 1970년 이 아홉 칸을 셋으로 나눴습니다. 늘 일어나는 길, 특별한 경우에만 열리는 길, 그리고 한 번도 확인되지 않은 길입니다.</p>
+    <p>단백질에서 시작하는 줄이 전부 비어 있다는 점이 도그마의 핵심입니다.</p>
+  </div>
+  <div>
+    <div class="matrix" id="matrix">
+      <span></span><span class="h">→ DNA</span><span class="h">→ RNA</span><span class="h">→ 단백질</span>
+    </div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+    <div class="mlegend"><span><i class="g"></i>일반 전달</span><span><i class="s"></i>특수 전달</span><span><i class="n"></i>알려진 바 없음</span></div>
+  </div>
+</section>
+
+<footer>
+  <span>참고: F. H. C. Crick, “On Protein Synthesis” (1958) / “Central Dogma of Molecular Biology”, Nature 227, 561–563 (1970)</span>
+  <span>made by june</span>
+</footer>
+
+<script>
+(() => {
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const $ = s => document.querySelector(s);
+function el(tag, a, parent){ const e = document.createElementNS(NS, tag); if (a) for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; }
+const clamp = (v,a=0,b=1) => v<a?a:v>b?b:v;
+const lerp = (a,b,u) => a+(b-a)*u;
+const ramp = (v,a,b) => clamp((v-a)/(b-a));
+const ease = u => u<.5 ? 4*u*u*u : 1-Math.pow(-2*u+2,3)/2;
+const r1 = v => Math.round(v*10)/10;
+function place(g, x, y, s, o){
+  g.setAttribute('transform', 'translate('+r1(x)+' '+r1(y)+')' + (s!==1 ? ' scale('+(Math.round(s*100)/100)+')' : ''));
+  g.setAttribute('opacity', Math.round(clamp(o)*100)/100);
+}
+function fade(e, o){ e.setAttribute('opacity', Math.round(clamp(o)*100)/100); }
+
+/* ── 서열 ── */
+const EX1 = 'ATGAAGGTCCTGGAAGGC', INTR = 'GTAAGTACTAACTTTCAG', EX2 = 'TTCATCAGCGCCTGGAAAGAGCTCTAG';
+const DNA = EX1 + INTR + EX2, N = DNA.length;           // 63
+const I0 = EX1.length, I1 = I0 + INTR.length;           // 인트론 [18, 36)
+const COMP = {A:'T',T:'A',G:'C',C:'G'};
+const RNA = DNA.replace(/T/g,'U');
+const EXON = []; for (let j=0;j<N;j++) if (j < I0 || j >= I1) EXON.push(j);   // 45
+const AA = [
+  ['M','Met','H'],['K','Lys','P'],['V','Val','H'],['L','Leu','H'],['E','Glu','P'],['G','Gly','P'],['F','Phe','H'],
+  ['I','Ile','H'],['S','Ser','P'],['A','Ala','H'],['W','Trp','H'],['K','Lys','P'],['E','Glu','P'],['L','Leu','H']
+];
+const NC = 15; // 코돈 수 (마지막은 UAG)
+// HP 격자 접힘: H–H 접촉 6개 (전수 탐색 최적해)
+const FOLD = [[0,0],[1,0],[1,1],[2,1],[3,1],[3,2],[2,2],[2,3],[1,3],[1,2],[0,2],[-1,2],[-1,1],[0,1]];
+const CONTACTS = [[0,13],[2,9],[2,13],[3,6],[6,9],[10,13]];
+
+/* ── 레이아웃 ── */
+const colX = i => 60 + (i%21)*30;
+const rowOf = i => Math.floor(i/21);
+const senseY = i => 120 + rowOf(i)*180;
+const tmplY = i => senseY(i) + 38;
+const rnaY = i => senseY(i) + 92;
+const matX = e => 136 + (e%15)*32, matY = e => 250 + Math.floor(e/15)*90;
+const codX = e => { const c = Math.floor(e/3), q = e%3; return 114 + (c%5)*108 + q*30; };
+const codY = e => 250 + Math.floor(Math.floor(e/3)/5)*100;
+const cCX = c => 114 + (c%5)*108 + 30, cCY = c => 250 + Math.floor(c/5)*100;
+const chainX = c => 360 + (c-6.5)*46, chainY = c => 112 + 18*Math.sin(c*.85);
+const foldX = c => 360 + (FOLD[c][0]-1)*76, foldY = c => 320 + (FOLD[c][1]-1.5)*76;
+const LAR = [560, 556, 56];
+
+/* ── 요소 만들기 ── */
+const LD = $('#L-dna'), LR = $('#L-rna'), LO = $('#L-over'), LB = $('#L-beads'), LA = $('#L-ann'), LC = $('#L-core');
+function tile(parent, cls, ch, w=26, h=30){
+  const g = el('g',{class:'tile '+cls}, parent);
+  el('rect',{x:-w/2, y:-h/2, width:w, height:h}, g);
+  const t = el('text',{y:5.6}, g); t.textContent = ch;
+  return g;
+}
+// 판 테두리와 맞춤표
+{
+  const f = $('#frame');
+  el('rect',{class:'frame', x:14, y:14, width:692, height:632, rx:2}, f);
+  for (const [x,y] of [[14,14],[706,14],[14,646],[706,646]]){
+    el('circle',{class:'reg', cx:x, cy:y, r:6}, f);
+    el('path',{class:'reg', d:`M${x-11} ${y}h22M${x} ${y-11}v22`}, f);
+  }
+}
+// 인트론 띠
+const bands = [];
+function band(i0, i1, cls){
+  const r = el('rect',{class:cls, x:colX(i0)-14, y:senseY(i0)-30, width:(i1-i0)*30-2, height:8, rx:2}, LD);
+  bands.push(r); return r;
+}
+band(0,18,'band-x'); band(18,21,'band'); band(21,36,'band'); band(36,42,'band-x'); band(42,63,'band-x');
+const rungs = [], S = [], T = [];
+for (let i=0;i<N;i++){
+  rungs.push(el('line',{class:'rung', x1:colX(i), x2:colX(i)}, LD));
+}
+for (let i=0;i<N;i++){ S.push(tile(LD,'t-sense',DNA[i])); T.push(tile(LD,'t-tmpl',COMP[DNA[i]])); }
+const R = [], UB = [];
+for (let j=0;j<N;j++){
+  if (RNA[j] === 'U') UB[j] = el('rect',{class:'ubar', x:-13, y:9, width:26, height:8, rx:2}, LR);
+  R.push(tile(LR,'t-rna',RNA[j]));
+}
+// RNA의 U 표시 막대는 타일과 함께 움직이도록 타일 그룹 안으로
+for (let j=0;j<N;j++) if (UB[j]) R[j].insertBefore(UB[j], R[j].firstChild);
+const pol = el('rect',{class:'pol', x:-24, width:48, rx:16}, LO);
+const capG = el('g',{}, LO); el('circle',{class:'cap', r:11}, capG);
+const tailG = el('g',{class:'tail'}, LO);
+for (let k=0;k<4;k++){ const t = el('g',{}, tailG); el('rect',{x:-7,y:-11,width:14,height:22,rx:3}, t); }
+const cboxes = []; for (let c=0;c<NC;c++) cboxes.push(el('rect',{class:'cbox', x:-49, y:-23, width:98, height:46, rx:9, opacity:0}, LO));
+const ribo = el('g',{opacity:0}, LO);
+el('ellipse',{class:'ribo', cx:0, cy:-40, rx:56, ry:26}, ribo);
+el('ellipse',{class:'ribo', cx:0, cy:30, rx:60, ry:15}, ribo);
+const chainEl = el('path',{class:'chain'}, LB);
+const contactEls = CONTACTS.map(() => el('line',{class:'contact', opacity:0}, LB));
+const coreCircles = [];
+AA.forEach((a,c) => { if (a[2]==='H') coreCircles.push([c, el('circle',{r:44, opacity:0}, LC)]); });
+const BD = [];
+for (let c=0;c<14;c++){
+  const g = el('g',{class:'bead', opacity:0}, LB);
+  const u = el('circle',{class:'bead-u', r:19, opacity:0}, g);
+  const y = el('circle',{class:'bead-y', r:19}, g);
+  const r = el('circle',{class:'bead-r', r:18, opacity:0}, g);
+  const t = el('text',{y:5.8}, g); t.textContent = AA[c][0];
+  const l = el('text',{class:'aa3', y:36}, g); l.textContent = AA[c][1];
+  BD.push({g, u, y, r, l});
+}
+// 주석
+function ann(text, cls, anchor){ const t = el('text',{class:'ann '+(cls||''), 'text-anchor':anchor||'start', opacity:0}, LA); t.textContent = text; return t; }
+function at(t, x, y, o){ t.setAttribute('x', r1(x)); t.setAttribute('y', r1(y)); fade(t, o); }
+const A0 = 0;
+const A = {
+  ex1: ann('엑손 1','s'), intr: ann('인트론','s'), ex2: ann('엑손 2','s'),
+  s5: ann('5′','m s','end'), s3: ann('3′','m s'), t3: ann('3′','m s','end'), t5: ann('5′','m s'),
+  polL: ann('RNA 중합효소','', 'middle'), tu: ann('T 대신 U','', 'middle'),
+  lar: ann('잘려 나간 인트론','', 'middle'), cap: ann('5′ 캡','', 'middle'), tail: ann('폴리A 꼬리','', 'middle'),
+  gu: ann('GU','m','middle'), ag: ann('AG','m','middle'),
+  start: ann('시작 코돈','', 'middle'), stop: ann('종결 코돈','', 'middle'),
+  ribo: ann('리보솜','', 'end'), rel: ann('UAG에서 사슬 방출','s','middle'),
+  nterm: ann('N 말단','s','end'), cterm: ann('C 말단','s','start'),
+  hin: ann('소수성 H는 안쪽으로','', 'middle'), pout: ann('친수성 P는 물이 닿는 바깥으로','s','middle'),
+};
+
+/* ── 범례 ── */
+const SW = {
+  sense: '<svg viewBox="0 0 22 16"><rect x="2" y="1" width="18" height="14" rx="3" fill="#0078BF"/></svg>',
+  tmpl:  '<svg viewBox="0 0 22 16"><rect x="3" y="2" width="16" height="12" rx="3" fill="none" stroke="#0078BF" stroke-width="2"/></svg>',
+  intr:  '<svg viewBox="0 0 22 16"><rect x="1" y="5" width="20" height="7" rx="2" fill="url(#hatch)"/></svg>',
+  rna:   '<svg viewBox="0 0 22 16"><rect x="2" y="1" width="18" height="14" rx="3" fill="#F0369A"/></svg>',
+  u:     '<svg viewBox="0 0 22 16"><rect x="2" y="1" width="18" height="14" rx="3" fill="#F0369A"/><rect x="2" y="10" width="18" height="6" rx="2" fill="#FFD200" style="mix-blend-mode:multiply"/></svg>',
+  cap:   '<svg viewBox="0 0 22 16"><circle cx="11" cy="8" r="7" fill="#F0369A"/></svg>',
+  codon: '<svg viewBox="0 0 22 16"><rect x="1" y="2" width="20" height="12" rx="4" fill="none" stroke="#1F2A5C" stroke-width="1.5"/></svg>',
+  ribo:  '<svg viewBox="0 0 22 16"><ellipse cx="11" cy="6" rx="10" ry="5" fill="rgba(0,120,191,.14)" stroke="#0078BF" stroke-width="1.6"/><ellipse cx="11" cy="13" rx="10" ry="3" fill="rgba(0,120,191,.14)" stroke="#0078BF" stroke-width="1.6"/></svg>',
+  aa:    '<svg viewBox="0 0 22 16"><circle cx="11" cy="8" r="7.5" fill="#FFD200"/></svg>',
+  P:     '<svg viewBox="0 0 22 16"><circle cx="11" cy="8" r="6.5" fill="#EDEEE9" stroke="#1F2A5C" stroke-width="1.6"/></svg>',
+  ct:    '<svg viewBox="0 0 22 16"><path d="M1 8h20" stroke="#0078BF" stroke-width="2.5" stroke-dasharray="3 4" stroke-linecap="round"/></svg>',
+  core:  '<svg viewBox="0 0 22 16"><circle cx="11" cy="8" r="7.5" fill="url(#dots)"/></svg>',
+};
+const LEG = [
+  [['sense','암호 가닥'],['tmpl','주형 가닥'],['intr','인트론']],
+  [['sense','DNA'],['rna','RNA'],['u','U (T 대신)']],
+  [['rna','엑손만 남은 mRNA'],['cap','5′ 캡'],['intr','잘려 나간 인트론']],
+  [['codon','코돈: 세 글자 = 아미노산 하나']],
+  [['ribo','리보솜'],['aa','아미노산']],
+  [['aa','소수성 H'],['P','친수성 P'],['ct','H–H 접촉'],['core','소수성 핵심']],
+];
+const legendEl = $('#legend');
+let legIdx = -1;
+function setLegend(i){
+  if (i === legIdx) return; legIdx = i;
+  legendEl.innerHTML = LEG[i].map(([k,t]) => '<span>'+SW[k]+t+'</span>').join('');
+}
+
+/* ── 렌더 ── */
+function render(p){
+  const tp = ramp(p, 1.1, 1.9);       // 전사
+  const sp = ramp(p, 2.1, 2.85);      // 스플라이싱
+  const cp = ease(ramp(p, 3.15, 3.65));// 코돈
+  const lp = ramp(p, 4.1, 5.0);       // 번역
+  const fp = ramp(p, 5.1, 5.8);       // 접힘
+  const s1 = ease(ramp(sp, 0, .55)), s2 = ramp(sp, .55, 1);
+  const dnaO = 1 - ramp(sp, 0, .35);
+  const k = tp * N;
+
+  /* DNA */
+  for (let i=0;i<N;i++){
+    const w = tp > 0 && tp < 1 ? Math.max(0, 1 - Math.abs(i + .5 - k)/2.6) : 0;
+    const lift = ramp(sp,0,.35)*24;
+    place(S[i], colX(i), senseY(i) - 7*w - lift, 1, dnaO);
+    place(T[i], colX(i), tmplY(i) + 7*w - lift, 1, dnaO * (tp > 0 ? 1 : 1));
+    const L = rungs[i];
+    L.setAttribute('y1', r1(senseY(i)+15-7*w-lift)); L.setAttribute('y2', r1(tmplY(i)-15+7*w-lift));
+    fade(L, dnaO*(1-w)*.45);
+  }
+  bands.forEach(b => fade(b, dnaO * (1 - ramp(tp,.1,.4)*.0)));
+
+  /* RNA 타일 */
+  for (let j=0;j<N;j++){
+    const a = clamp(k - j);
+    let x = colX(j), y = lerp(tmplY(j), rnaY(j), ease(a)), o = a, s = 1;
+    const ei = EXON.indexOf(j);
+    if (ei >= 0){
+      x = lerp(x, matX(ei), s1); y = lerp(y, matY(ei), s1);
+      x = lerp(x, codX(ei), cp); y = lerp(y, codY(ei), cp);
+      const c = Math.floor(ei/3);
+      const g = codonGrow(c, lp);
+      o *= lerp(1, .2, g);
+      o *= 1 - ramp(fp, 0, .45);
+    } else {
+      const q = j - I0, th = -Math.PI/2 + q/INTR.length*2*Math.PI;
+      x = lerp(x, LAR[0] + LAR[2]*Math.cos(th), s1);
+      y = lerp(y, LAR[1] + LAR[2]*Math.sin(th), s1);
+      s = lerp(1, .62, s1) * lerp(1, .5, s2);
+      o *= 1 - s2;
+    }
+    place(R[j], x, y, s, o);
+  }
+
+  /* 중합효소 */
+  {
+    const kk = clamp(k, 0, N-.001), i = Math.floor(kk);
+    const x = colX(i) + (kk - i)*30, o = Math.min(ramp(tp,0,.04), 1 - ramp(tp,.96,1));
+    pol.setAttribute('x', r1(x-24)); pol.setAttribute('y', senseY(i)-28); pol.setAttribute('height', 92+42);
+    fade(pol, o);
+    at(A.polL, x, senseY(i)-36, o);
+  }
+
+  /* 캡과 꼬리 */
+  {
+    const ca = ramp(s2, .1, .6), cap3 = lerp(.95, .45, ramp(lp,0,.2)) * (1 - ramp(fp,0,.4));
+    const cx = lerp(matX(0)-34, codX(0)-36, cp), cy = lerp(matY(0), codY(0), cp);
+    place(capG, cx, cy, lerp(.2,1,ca), ca * cap3);
+    const tx0 = lerp(matX(44)+32, codX(44)+34, cp), ty = lerp(matY(44), codY(44), cp);
+    [...tailG.children].forEach((t, q) => place(t, tx0 + q*17, ty, 1, ramp(s2, .3 + q*.12, .5 + q*.12) * cap3));
+    at(A.cap, cx, cy - 22, ca * (1 - ramp(p, 3.45, 3.75)));
+    at(A.tail, tx0 + 26, ty + 36, ramp(s2,.6,.9) * (1 - ramp(p, 3.45, 3.75)));
+    at(A.lar, LAR[0], LAR[1] - LAR[2] - 26, ramp(s1,.6,1) * (1 - s2));
+    // GU…AG 표시 (인트론 양 끝)
+    const gO = ramp(tp,.42,.55) * (1 - ramp(sp,0,.25));
+    at(A.gu, colX(18)+15, rnaY(18)+38, gO);
+    at(A.ag, colX(34)+15, rnaY(34)+38, gO);
+  }
+
+  /* 코돈 상자 */
+  for (let c=0;c<NC;c++){
+    const g = codonGrow(c, lp);
+    cboxes[c].setAttribute('transform', 'translate('+cCX(c)+' '+cCY(c)+')');
+    fade(cboxes[c], cp * (1 - g*.85) * (1 - ramp(fp,0,.3)));
+  }
+  at(A.start, cCX(0), cCY(0) - 34, cp * (1 - ramp(lp,0,.15)));
+  at(A.stop, cCX(14), cCY(14) + 46, cp * (1 - ramp(fp,0,.3)));
+
+  /* 리보솜 */
+  {
+    const t = lp*NC*1.0;
+    const c = clamp(Math.floor(t), 0, NC-1);
+    const u = t - Math.floor(t);
+    const cn = Math.min(NC-1, c+1);
+    const rx = c < NC-1 ? lerp(cCX(c), cCX(cn), ease(ramp(u,.7,1))*(Math.floor(c/5)===Math.floor(cn/5)?1:0)) : cCX(c);
+    const ry = cCY(c);
+    const o = Math.min(ramp(lp,0,.03), 1 - ramp(lp,.95,1));
+    place(ribo, rx, ry, 1, o);
+    at(A.ribo, rx - 66, ry - 36, o);
+    at(A.rel, cCX(14), cCY(14) + 68, ramp(lp,.93,1) * (1 - ramp(fp,0,.3)));
+  }
+
+  /* 아미노산 구슬 */
+  let d = '', n = 0;
+  for (let c=0;c<14;c++){
+    const g = codonGrow(c, lp), mv = codonMove(c, lp);
+    let x = lerp(cCX(c), chainX(c), mv), y = lerp(cCY(c), chainY(c), mv), s = lerp(.2, 1, g);
+    const fe = ease(ramp(fp, c*.025, .62 + c*.025));
+    x = lerp(x, foldX(c), fe); y = lerp(y, foldY(c), fe);
+    place(BD[c].g, x, y, s, g);
+    const isP = AA[c][2] === 'P', late = ramp(fp,.55,.85);
+    fade(BD[c].y, isP ? 1 - late : 1);
+    fade(BD[c].r, isP ? late : 0);
+    fade(BD[c].l, mv * (1 - ramp(fp,0,.25)));
+    fade(BD[c].u, Math.max(mv, fe));
+    BD[c].x = x; BD[c].yy = y;
+    if (g > .5){ d += (n ? 'L' : 'M') + r1(x) + ' ' + r1(y); n++; }
+  }
+  chainEl.setAttribute('d', n > 1 ? d : '');
+  at(A.nterm, BD[0].x - 26, BD[0].yy + 5, ramp(lp,.15,.25) * (1 - ramp(fp,0,.3)));
+  at(A.cterm, BD[13].x + 26, BD[13].yy + 5, ramp(lp,.9,.97) * (1 - ramp(fp,0,.3)));
+
+  /* 접힘 */
+  const fin = ramp(fp, .7, 1);
+  CONTACTS.forEach(([a,b], q) => {
+    const L = contactEls[q];
+    L.setAttribute('x1', r1(BD[a].x)); L.setAttribute('y1', r1(BD[a].yy));
+    L.setAttribute('x2', r1(BD[b].x)); L.setAttribute('y2', r1(BD[b].yy));
+    fade(L, fin);
+  });
+  coreCircles.forEach(([c, e]) => { e.setAttribute('cx', foldX(c)); e.setAttribute('cy', foldY(c)); fade(e, fin*.9); });
+  at(A.hin, 360, 320 + 1.5*76 + 74, fin);
+  at(A.pout, 360, 320 + 1.5*76 + 98, fin);
+
+  /* DNA 주석 */
+  at(A.ex1, colX(0)-14, senseY(0)-38, dnaO * (1 - ramp(tp,.05,.15)));
+  at(A.intr, colX(18)-14, senseY(18)-38, dnaO * (1 - ramp(sp,0,.2)));
+  at(A.ex2, colX(36)-14, senseY(36)-38, dnaO * (1 - ramp(tp,.05,.15)));
+  at(A.s5, colX(0)-18, senseY(0)+5, dnaO);
+  at(A.t3, colX(0)-18, tmplY(0)+5, dnaO);
+  at(A.s3, colX(62)+18, senseY(62)+5, dnaO);
+  at(A.t5, colX(62)+18, tmplY(62)+5, dnaO);
+  at(A.tu, colX(1), rnaY(1) + 40, ramp(k, 1.2, 2.2) * (1 - ramp(sp,0,.2)));
+
+  /* 단계 표시 */
+  const si = clamp(Math.floor(p + .05), 0, 5);
+  setLegend(si);
+  if (si !== curStep){
+    curStep = si;
+    steps.forEach((s,i) => s.classList.toggle('on', i===si));
+    tickBtns.forEach((b,i) => { b.classList.toggle('on', i===si); b.setAttribute('aria-current', i===si ? 'step' : 'false'); });
+  }
+}
+function codonGrow(c, lp){ const s = c/NC*.92; return ease(clamp((lp - s)/.05)); }
+function codonMove(c, lp){ const s = c/NC*.92 + .04; return ease(clamp((lp - s)/.07)); }
+
+/* ── 스크롤 진행도 ── */
+const steps = [...document.querySelectorAll('.step')];
+const NAMES = ['유전자','전사','스플라이싱','코돈','번역','접힘'];
+const ticks = $('#ticks');
+const tickBtns = NAMES.map((nm,i) => {
+  const b = document.createElement('button');
+  b.innerHTML = '<span class="n">'+(i+1)+'</span>'+nm;
+  b.addEventListener('click', () => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const r = steps[i].getBoundingClientRect();
+    const mid = innerHeight * (innerWidth <= 880 ? .8 : .55);
+    window.scrollTo({top: scrollY + r.top - mid + r.height*.62, behavior: reduce ? 'auto' : 'smooth'});
+  });
+  ticks.appendChild(b); return b;
+});
+let curStep = -1, queued = false;
+function progress(){
+  const mid = innerHeight * (innerWidth <= 880 ? .8 : .55);
+  let p = 0;
+  for (const s of steps){ const r = s.getBoundingClientRect(); p += clamp((mid - r.top)/r.height); }
+  return p;
+}
+function update(){ queued = false; render(progress()); }
+addEventListener('scroll', () => { if (!queued){ queued = true; requestAnimationFrame(update); } }, {passive:true});
+addEventListener('resize', update);
+window.__plate = render;
+
+/* ── 아홉 칸 ── */
+const CELLS = [
+  ['DNA','DNA','general','복제','세포가 분열하기 전, DNA 두 가닥이 각각 주형이 되어 똑같은 이중 나선 두 벌을 만듭니다.'],
+  ['DNA','RNA','general','전사','위에서 본 과정입니다. 유전자의 주형 가닥을 읽어 RNA를 만듭니다.'],
+  ['DNA','단백질','special','직접 번역','세포 안에서는 일어나지 않습니다. 1960년대 무세포 실험에서 특정 항생제가 있을 때 리보솜이 단일 가닥 DNA를 직접 읽은 사례가 보고됐고, 크릭은 이를 특수 전달로 분류했습니다.'],
+  ['RNA','DNA','special','역전사','HIV 같은 레트로바이러스, 염색체 끝을 늘리는 텔로머레이스가 RNA를 주형으로 DNA를 만듭니다. 1970년 역전사효소가 발견되면서 도그마가 깨졌다는 말이 돌았지만, 크릭의 표에는 이미 이 길을 위한 자리가 있었습니다.'],
+  ['RNA','RNA','special','RNA 복제','인플루엔자나 코로나바이러스 같은 RNA 바이러스는 RNA 의존 RNA 중합효소로 자기 유전체를 직접 복사합니다.'],
+  ['RNA','단백질','general','번역','리보솜이 mRNA의 코돈을 세 글자씩 읽어 아미노산 사슬을 만듭니다.'],
+  ['단백질','DNA','never','없음','아미노산 서열을 읽어 DNA로 옮기는 분자 기계는 발견되지 않았습니다. 코돈이 중복돼 있어 되돌린다 해도 원래 서열을 하나로 정할 수 없습니다.'],
+  ['단백질','RNA','never','없음','단백질 서열을 RNA로 되돌려 쓰는 경로 역시 확인된 적이 없습니다.'],
+  ['단백질','단백질','never','없음','프라이온은 잘못 접힌 모양을 이웃 단백질에 퍼뜨리지만 아미노산 순서를 복사하지는 않습니다. 모양이 전염될 뿐 서열 정보가 옮겨 가는 것은 아니어서 도그마의 반례로 보지 않습니다.'],
+];
+const KIND = {general:'일반 전달: 모든 세포에서 일어남', special:'특수 전달: 바이러스나 특정 조건에서만', never:'알려진 바 없음'};
+const matrix = $('#matrix'), detail = $('#detail');
+const cellBtns = [];
+['DNA','RNA','단백질'].forEach((from, ri) => {
+  const h = document.createElement('span'); h.className = 'h row'; h.textContent = from + ' →'; matrix.appendChild(h);
+  for (let ci=0; ci<3; ci++){
+    const d = CELLS[ri*3+ci];
+    const b = document.createElement('button');
+    b.className = 'cell ' + d[2];
+    b.innerHTML = '<span class="from">'+d[0]+' → '+d[1]+'</span><span>'+d[3]+'</span>';
+    b.setAttribute('aria-label', d[0]+'에서 '+d[1]+'로: '+d[3]);
+    b.addEventListener('click', () => select(ri*3+ci));
+    matrix.appendChild(b); cellBtns.push(b);
+  }
+});
+function select(i){
+  const d = CELLS[i];
+  cellBtns.forEach((b,q) => { b.classList.toggle('sel', q===i); b.setAttribute('aria-pressed', q===i ? 'true' : 'false'); });
+  detail.innerHTML = '<h3>'+d[0]+' → '+d[1]+'</h3><p class="kind">'+KIND[d[2]]+'</p><p>'+d[4]+'</p>';
+}
+select(3);
+
+update();
+})();
+</script>
+</body>
+</html>
